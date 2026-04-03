@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>宇壹平台 - 智能体监控中心</title>
+  <style>
+    /* ========== CSS 变量 ========== */
+    :root {
+      --pixel-unit: 8px;
+      --color-bg: #1a1a2e;
+      --color-sidebar: #16213e;
+      --color-primary: #0f3460;
+      --color-accent: #e94560;
+      --color-success: #4ade80;
+      --color-warning: #fbbf24;
+      --color-danger: #f87171;
+      --color-text: #e0e0e0;
+      --color-text-dim: #888;
+      --color-border: #2d3a5a;
+      --color-card: #1e2a4a;
+      --color-room-bg: #0d1b2a;
+      --shadow-pixel: 4px 4px 0 rgba(0,0,0,0.5);
+      --font-pixel: 'Courier New', monospace;
+    }
+
+    /* ========== 重置 ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-pixel);
+      background: var(--color-bg);
+      color: var(--color-text);
+      min-height: 100vh;
+      image-rendering: pixelated;
+      overflow: hidden;
+    }
+
+    /* ========== 登录页 ========== */
+    #login-page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-bg);
+      z-index: 1000;
+    }
+
+    #login-page::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: 
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 8px,
+          rgba(255,255,255,0.02) 8px,
+          rgba(255,255,255,0.02) 16px
+        );
+      pointer-events: none;
+    }
+
+    .login-box {
+      background: var(--color-card);
+      border: 4px solid var(--color-accent);
+      box-shadow: var(--shadow-pixel);
+      padding: calc(var(--pixel-unit) * 5);
+      width: 360px;
+      text-align: center;
+    }
+
+    .login-box h1 {
+      font-size: 24px;
+      margin-bottom: calc(var(--pixel-unit) * 3);
+      color: var(--color-accent);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    }
+
+    .pixel-input {
+      width: 100%;
+      padding: calc(var(--pixel-unit) * 1.5);
+      margin-bottom: calc(var(--pixel-unit) * 2);
+      background: var(--color-sidebar);
+      border: 4px solid var(--color-border);
+      color: var(--color-text);
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .pixel-input:focus {
+      border-color: var(--color-accent);
+    }
+
+    .pixel-input::placeholder {
+      color: var(--color-text-dim);
+    }
+
+    .pixel-btn {
+      width: 100%;
+      padding: calc(var(--pixel-unit) * 1.5) calc(var(--pixel-unit) * 3);
+      background: var(--color-accent);
+      border: 4px solid #ff6b8a;
+      border-top-color: #ff8fa3;
+      border-left-color: #ff8fa3;
+      color: white;
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: var(--shadow-pixel);
+      transition: transform 0.1s;
+    }
+
+    .pixel-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.5);
+    }
+
+    .pixel-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+    }
+
+    .login-error {
+      color: var(--color-danger);
+      margin-top: calc(var(--pixel-unit) * 1.5);
+      font-size: 12px;
+      min-height: 20px;
+    }
+
+    /* ========== 主界面 ========== */
+    #main-app {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #main-app.active {
+      display: flex;
+    }
+
+    /* ========== 侧边栏 ========== */
+    .sidebar {
+      width: 200px;
+      background: var(--color-sidebar);
+      border-right: 4px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      padding: calc(var(--pixel-unit) * 2);
+      border-bottom: 4px solid var(--color-border);
+      text-align: center;
+    }
+
+    .sidebar-logo h2 {
+      font-size: 14px;
+      color: var(--color-accent);
+    }
+
+    .sidebar-section {
+      padding: calc(var(--pixel-unit) * 1.5);
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .sidebar-section h3 {
+      font-size: 10px;
+      color: var(--color-text-dim);
+      text-transform: uppercase;
+      margin-bottom: var(--pixel-unit);
+    }
+
+    .agent-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--pixel-unit) * 0.5);
+    }
+
+    .agent-list-item {
+      display: flex;
+      align-items: center;
+      gap: var(--pixel-unit);
+      padding: calc(var(--pixel-unit) * 0.5);
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .agent-list-item:hover {
+      border-color: var(--color-accent);
+    }
+
+    .agent-list-item .status-dot {
+      width: 8px;
+      height: 8px;
+      border: 2px solid rgba(0,0,0,0.3);
+    }
+
+    .status-dot.working { background: var(--color-success); }
+    .status-dot.idle { background: var(--color-warning); }
+    .status-dot.blocked { background: var(--color-danger); }
+
+    .sidebar-config {
+      margin-top: auto;
+      padding: calc(var(--pixel-unit) * 1.5);
+    }
+
+    .sidebar-config .pixel-btn {
+      font-size: 12px;
+      padding: calc(var(--pixel-unit) * 1);
+    }
+
+    .no-permission .sidebar-config {
+      display: none;
+    }
+
+    /* ========== 主场景 ========== */
+    .main-scene {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: auto 1fr 1fr;
+      gap: calc(var(--pixel-unit) * 1.5);
+      padding: calc(var(--pixel-unit) * 2);
+      background: var(--color-bg);
+      overflow: auto;
+    }
+
+    /* ========== 房间通用样式 ========== */
+    .room {
+      background: var(--color-room-bg);
+      border: 4px solid var(--color-border);
+      box-shadow: var(--shadow-pixel);
+      padding: calc(var(--pixel-unit) * 1.5);
+      position: relative;
+    }
+
+    .room-title {
+      font-size: 12px;
+      color: var(--color-text-dim);
+      text-transform: uppercase;
+      margin-bottom: calc(var(--pixel-unit) * 1.5);
+      padding-bottom: var(--pixel-unit);
+      border-bottom: 2px dashed var(--color-border);
+    }
+
+    .room-content {
+      display: flex;
+      flex-wrap: wrap;
+      gap: calc(var(--pixel-unit) * 1);
+    }
+
+    /* ========== 独立办公室区 ========== */
+    .office-area {
+      grid-column: 2 / 4;
+      grid-row: 1;
+      display: flex;
+      gap: calc(var(--pixel-unit) * 2);
+    }
+
+    .office-room {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .door {
+      display: inline-block;
+      width: 40px;
+      height: 56px;
+      background: var(--color-primary);
+      border: 4px solid var(--color-border);
+      border-bottom: none;
+      margin-top: calc(var(--pixel-unit) * 1);
+      position: relative;
+    }
+
+    .door::after {
+      content: '';
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      background: var(--color-accent);
+      border-radius: 50%;
+    }
+
+    .door-label {
+      font-size: 10px;
+      margin-top: var(--pixel-unit);
+      color: var(--color-text-dim);
+    }
+
+    /* ========== 工作区 ========== */
+    .workspace {
+      grid-column: 2 / 4;
+      grid-row: 2;
+    }
+
+    /* ========== 休息区 ========== */
+    .breakroom {
+      grid-column: 2 / 3;
+      grid-row: 3;
+    }
+
+    /* ========== 医务室 ========== */
+    .medbay {
+      grid-column: 3 / 4;
+      grid-row: 3;
+    }
+
+    /* ========== 智能体卡片 ========== */
+    .agent-card {
+      background: var(--color-card);
+      border: 4px solid var(--color-border);
+      padding: calc(var(--pixel-unit) * 1.5);
+      min-width: 140px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.1s, border-color 0.2s;
+    }
+
+    .agent-card:hover {
+      transform: translate(-2px, -2px);
+      border-color: var(--color-accent);
+      z-index: 10;
+    }
+
+    .agent-card.working { border-left: 8px solid var(--color-success); }
+    .agent-card.idle { border-left: 8px solid var(--color-warning); }
+    .agent-card.blocked { border-left: 8px solid var(--color-danger); }
+
+    .agent-header {
+      display: flex;
+      align-items: center;
+      gap: var(--pixel-unit);
+      margin-bottom: var(--pixel-unit);
+    }
+
+    .agent-avatar {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .agent-name {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .agent-role {
+      font-size: 10px;
+      color: var(--color-text-dim);
+    }
+
+    .agent-status {
+      font-size: 10px;
+      margin-top: var(--pixel-unit);
+      padding: calc(var(--pixel-unit) * 0.5);
+      background: rgba(0,0,0,0.3);
+      border: 2px solid var(--color-border);
+    }
+
+    .agent-task {
+      font-size: 10px;
+      color: var(--color-text-dim);
+      margin-top: var(--pixel-unit);
+    }
+
+    .agent-task-name {
+      color: var(--color-text);
+      font-weight: bold;
+    }
+
+    /* ========== 任务卡片 ========== */
+    .task-card {
+      background: var(--color-primary);
+      border: 2px solid var(--color-border);
+      padding: var(--pixel-unit);
+      font-size: 10px;
+      min-width: 80px;
+    }
+
+    .task-card .task-name {
+      color: var(--color-accent);
+      font-weight: bold;
+    }
+
+    .task-card .task-progress {
+      margin-top: 4px;
+      height: 4px;
+      background: var(--color-border);
+      border: 1px solid var(--color-text-dim);
+    }
+
+    .task-card .task-progress-fill {
+      height: 100%;
+      background: var(--color-success);
+    }
+
+    /* ========== 悬停详情浮层 ========== */
+    .agent-tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-sidebar);
+      border: 4px solid var(--color-accent);
+      padding: calc(var(--pixel-unit) * 1.5);
+      min-width: 200px;
+      z-index: 100;
+      display: none;
+      box-shadow: var(--shadow-pixel);
+    }
+
+    .agent-card:hover .agent-tooltip {
+      display: block;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: var(--pixel-unit);
+    }
+
+    .tooltip-label {
+      color: var(--color-text-dim);
+    }
+
+    /* ========== 操作菜单弹窗 ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 500;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--color-card);
+      border: 4px solid var(--color-accent);
+      box-shadow: 8px 8px 0 rgba(0,0,0,0.5);
+      padding: calc(var(--pixel-unit) * 3);
+      min-width: 280px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: calc(var(--pixel-unit) * 2);
+      padding-bottom: var(--pixel-unit);
+      border-bottom: 4px solid var(--color-border);
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: var(--pixel-unit);
+    }
+
+    .modal-close {
+      background: none;
+      border: 2px solid var(--color-border);
+      color: var(--color-text);
+      font-size: 16px;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+      font-family: var(--font-pixel);
+    }
+
+    .modal-close:hover {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pixel-unit);
+    }
+
+    .modal-action-btn {
+      padding: calc(var(--pixel-unit) * 1.5);
+      background: var(--color-primary);
+      border: 4px solid var(--color-border);
+      color: var(--color-text);
+      font-family: var(--font-pixel);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .modal-action-btn:hover {
+      border-color: var(--color-accent);
+      background: var(--color-sidebar);
+    }
+
+    .modal-action-btn.danger {
+      border-color: var(--color-danger);
+    }
+
+    .modal-action-btn.danger:hover {
+      background: var(--color-danger);
+      color: white;
+    }
+
+    /* ========== 空闲待机动画 ========== */
+    .agent-card.idle .agent-avatar {
+      animation: idle-bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes idle-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* ========== 阻塞闪烁 ========== */
+    .agent-card.blocked {
+      animation: blocked-flash 1s ease-in-out infinite;
+    }
+
+    @keyframes blocked-flash {
+      0%, 100% { border-color: var(--color-danger); }
+      50% { border-color: var(--color-border); }
+    }
+
+    /* ========== 隐藏类 ========== */
+    .hidden {
+      display: none !important;
+    }
+
+    /* ========== 16:9 容器 ========== */
+    .aspect-16-9 {
+      aspect-ratio: 16 / 9;
+      max-height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <!-- 登录页 -->
+  <div id="login-page">
+    <div class="login-box">
+      <h1>⚡ 宇壹平台</h1>
+      <input type="text" id="login-token" class="pixel-input" placeholder="请输入 Access Token">
+      <input type="password" id="login-secret" class="pixel-input" placeholder="请输入 Secret Key">
+      <button class="pixel-btn" id="login-btn">登 录</button>
+      <div class="login-error" id="login-error"></div>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div id="main-app">
+    <!-- 侧边栏 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <h2>⚡ 宇壹平台</h2>
+      </div>
+      <div class="sidebar-section">
+        <h3>智能体列表</h3>
+        <div class="agent-list" id="sidebar-agents"></div>
+      </div>
+      <div class="sidebar-config">
+        <button class="pixel-btn" id="config-btn">⚙️ 配置中心</button>
+      </div>
+    </aside>
+
+    <!-- 主场景：办公室 -->
+    <main class="main-scene aspect-16-9">
+      <!-- 独立办公室区 -->
+      <div class="room office-area">
+        <div class="office-room">
+          <div class="room-title">🏢 PM 办公室</div>
+          <div class="door"></div>
+          <div class="door-label">白月天</div>
+        </div>
+        <div class="office-room">
+          <div class="room-title">💻 RD 开发室</div>
+          <div class="door"></div>
+          <div class="door-label">潜渊</div>
+        </div>
+        <div class="office-room">
+          <div class="room-title">🔍 QA 测试室</div>
+          <div class="door"></div>
+          <div class="door-label">瑾瑜</div>
+        </div>
+      </div>
+
+      <!-- 工作区 -->
+      <div class="room workspace">
+        <div class="room-title">🛠️ 工作区 - 正在执行任务</div>
+        <div class="room-content" id="workspace-agents"></div>
+      </div>
+
+      <!-- 休息区 -->
+      <div class="room breakroom">
+        <div class="room-title">☕ 休息区 - 空闲待机</div>
+        <div class="room-content" id="breakroom-agents"></div>
+      </div>
+
+      <!-- 医务室 -->
+      <div class="room medbay">
+        <div class="room-title">🏥 医务室 - 阻塞/报错</div>
+        <div class="room-content" id="medbay-agents"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 操作菜单弹窗 -->
+  <div class="modal-overlay" id="action-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span id="modal-avatar"></span>
+          <span id="modal-name"></span>
+        </div>
+        <button class="modal-close" id="modal-close">×</button>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-action-btn" data-action="view">📋 查看详情</button>
+        <button class="modal-action-btn" data-action="task">📝 查看任务</button>
+        <button class="modal-action-btn" data-action="log">📜 查看日志</button>
+        <button class="modal-action-btn danger" data-action="restart">🔄 重启智能体</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== 模拟数据 ==========
+    const AGENTS = [
+      { id: 1, name: '白月天', role: 'PM', emoji: '👔', room: 'office' },
+      { id: 2, name: '枫眠', role: 'FE', emoji: '🎨', room: 'workspace' },
+      { id: 3, name: '潜渊', role: 'RD', emoji: '💻', room: 'workspace' },
+      { id: 4, name: '瑾瑜', role: 'QA', emoji: '🔍', room: 'workspace' },
+      { id: 5, name: '鉴衡', role: 'reviewer', emoji: '📖', room: 'breakroom' },
+      { id: 6, name: '织星', role: 'UI', emoji: '✨', room: 'breakroom' },
+      { id: 7, name: '磐石', role: 'OP', emoji: '🛡️', room: 'medbay' }
+    ];
+
+    const TASKS = [
+      { name: '规划迭代任务', progress: 75 },
+      { name: '开发用户主页', progress: 45 },
+      { name: '修复登录Bug', progress: 90 },
+      { name: '编写测试用例', progress: 30 },
+      { name: '审核代码PR', progress: 60 },
+      { name: '设计新图标', progress: 15 },
+      { name: '部署新版本', progress: 0 },
+      { name: '优化数据库', progress: 55 },
+      { name: '文档整理', progress: 80 },
+      { name: '性能监控', progress: 40 }
+    ];
+
+    const STATES = ['working', 'idle', 'blocked'];
+    const STATE_ICONS = { working: '🟢', idle: '🟡', blocked: '🔴' };
+    const STATE_NAMES = { working: '工作中', idle: '空闲', blocked: '阻塞' };
+
+    // 当前智能体状态
+    let agentStates = {};
+
+    // 初始化智能体状态
+    function initAgentStates() {
+      AGENTS.forEach(agent => {
+        let status = 'idle';
+        let task = null;
+        let result = '';
+        
+        if (agent.room === 'workspace') {
+          status = 'working';
+          task = TASKS[Math.floor(Math.random() * TASKS.length)];
+          result = getRandomResult();
+        } else if (agent.room === 'medbay') {
+          status = 'blocked';
+          task = { name: '连接超时', progress: 0 };
+        }
+        
+        agentStates[agent.id] = {
+          status,
+          task,
+          result,
+          lastUpdate: Date.now()
+        };
+      });
+    }
+
+    function getRandomResult() {
+      const results = [
+        '已完成模块A',
+        '正在调试接口',
+        '等待资源分配',
+        '代码审查中',
+        '测试报告生成'
+      ];
+      return results[Math.floor(Math.random() * results.length)];
+    }
+
+    // ========== Socket.IO 模拟 ==========
+    class MockSocket {
+      constructor() {
+        this.handlers = {};
+        this.connected = false;
+      }
+
+      on(event, handler) {
+        if (!this.handlers[event]) this.handlers[event] = [];
+        this.handlers[event].push(handler);
+      }
+
+      emit(event, data) {
+        console.log(`[Socket] emit ${event}:`, data);
+      }
+
+      connect() {
+        this.connected = true;
+        console.log('[Socket] Connected (mock)');
+      }
+
+      disconnect() {
+        this.connected = false;
+        console.log('[Socket] Disconnected (mock)');
+      }
+    }
+
+    let socket = new MockSocket();
+
+    // 模拟 WebSocket 行为：每3秒随机更新一个智能体状态
+    function startMockWebSocket() {
+      setInterval(() => {
+        const agentId = AGENTS[Math.floor(Math.random() * AGENTS.length)].id;
+        const oldState = agentStates[agentId].status;
+        
+        // 随机决定新状态
+        let newState;
+        if (Math.random() < 0.6) {
+          // 60% 概率保持或切换到工作状态
+          newState = Math.random() < 0.7 ? 'working' : 'idle';
+        } else {
+          // 40% 概率进入阻塞或空闲
+          newState = Math.random() < 0.5 ? 'blocked' : 'idle';
+        }
+
+        const currentAgent = AGENTS.find(a => a.id === agentId);
+        
+        // 更新状态
+        agentStates[agentId] = {
+          status: newState,
+          task: newState === 'working' ? TASKS[Math.floor(Math.random() * TASKS.length)] : null,
+          result: newState === 'working' ? getRandomResult() : '',
+          lastUpdate: Date.now()
+        };
+
+        // 触发事件
+        if (this.handlers['agent:status'] && this.handlers['agent:status'].length > 0) {
+          this.handlers['agent:status'].forEach(handler => {
+            handler({
+              agentId,
+              status: newState,
+              task: agentStates[agentId].task,
+              result: agentStates[agentId].result,
+              timestamp: Date.now()
+            });
+          });
+        }
+
+        // 更新 DOM
+        updateAgentCard(agentId);
+        updateSidebarAgent(agentId);
+        updateRoomAssignments();
+
+        console.log(`[Socket] agent:status - Agent ${currentAgent.name}: ${oldState} -> ${newState}`);
+      }.bind(socket), 3000);
+    }
+
+    // ========== 渲染函数 ==========
+    function createAgentCard(agent) {
+      const state = agentStates[agent.id];
+      const statusIcon = STATE_ICONS[state.status];
+      const statusName = STATE_NAMES[state.status];
+
+      const card = document.createElement('div');
+      card.className = `agent-card ${state.status}`;
+      card.dataset.agentId = agent.id;
+
+      card.innerHTML = `
+        <div class="agent-header">
+          <span class="agent-avatar">${agent.emoji}</span>
+          <div>
+            <div class="agent-name">${agent.name}</div>
+            <div class="agent-role">${agent.role}</div>
+          </div>
+        </div>
+        <div class="agent-status">${statusIcon} ${statusName}</div>
+        ${state.status === 'working' && state.task ? `
+          <div class="agent-task">
+            任务: <span class="agent-task-name">${state.task.name}</span>
+            <div class="task-card" style="margin-top:8px;">
+              <div class="task-name">${state.task.name}</div>
+              <div class="task-progress">
+                <div class="task-progress-fill" style="width: ${state.task.progress}%"></div>
+              </div>
+            </div>
+          </div>
+        ` : ''}
+        <div class="agent-tooltip">
+          <div class="tooltip-row">
+            <span class="tooltip-label">智能体ID</span>
+            <span>#${agent.id.toString().padStart(3, '0')}</span>
+          </div>
+          <div class="tooltip-row">
+            <span class="tooltip-label">角色</span>
+            <span>${agent.role}</span>
+          </div>
+          <div class="tooltip-row">
+            <span class="tooltip-label">状态</span>
+            <span>${statusIcon} ${statusName}</span>
+          </div>
+          <div class="tooltip-row">
+            <span class="tooltip-label">最后更新</span>
+            <span>${new Date(state.lastUpdate).toLocaleTimeString()}</span>
+          </div>
+          ${state.result ? `
+            <div class="tooltip-row">
+              <span class="tooltip-label">当前成果</span>
+              <span>${state.result}</span>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      card.addEventListener('click', () => openActionModal(agent));
+      return card;
+    }
+
+    function updateAgentCard(agentId) {
+      const agent = AGENTS.find(a => a.id === agentId);
+      const oldCard = document.querySelector(`.agent-card[data-agent-id="${agentId}"]`);
+      if (oldCard) {
+        const newCard = createAgentCard(agent);
+        oldCard.replaceWith(newCard);
+      }
+    }
+
+    function updateSidebarAgent(agentId) {
+      const agent = AGENTS.find(a => a.id === agentId);
+      const state = agentStates[agentId];
+      const item = document.querySelector(`.agent-list-item[data-agent-id="${agentId}"]`);
+      if (item) {
+        const dot = item.querySelector('.status-dot');
+        dot.className = `status-dot ${state.status}`;
+      }
+    }
+
+    function updateRoomAssignments() {
+      const workspaceEl = document.getElementById('workspace-agents');
+      const breakroomEl = document.getElementById('breakroom-agents');
+      const medbayEl = document.getElementById('medbay-agents');
+      const sidebarEl = document.getElementById('sidebar-agents');
+
+      workspaceEl.innerHTML = '';
+      breakroomEl.innerHTML = '';
+      medbayEl.innerHTML = '';
+      sidebarEl.innerHTML = '';
+
+      AGENTS.forEach(agent => {
+        const state = agentStates[agent.id];
+        const card = createAgentCard(agent);
+
+        // 根据状态分配到不同房间
+        if (state.status === 'working') {
+          workspaceEl.appendChild(card);
+        } else if (state.status === 'idle') {
+          breakroomEl.appendChild(card);
+        } else if (state.status === 'blocked') {
+          medbayEl.appendChild(card);
+        }
+
+        // 侧边栏
+        const sidebarItem = document.createElement('div');
+        sidebarItem.className = 'agent-list-item';
+        sidebarItem.dataset.agentId = agent.id;
+        sidebarItem.innerHTML = `
+          <span class="status-dot ${state.status}"></span>
+          <span>${agent.emoji} ${agent.name}</span>
+        `;
+        sidebarItem.addEventListener('click', () => {
+          // 滚动到对应卡片
+          const card = document.querySelector(`.agent-card[data-agent-id="${agent.id}"]`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.style.outline = '4px solid var(--color-accent)';
+            setTimeout(() => card.style.outline = '', 1500);
+          }
+        });
+        sidebarEl.appendChild(sidebarItem);
+      });
+    }
+
+    // ========== 弹窗操作 ==========
+    let currentAgent = null;
+
+    function openActionModal(agent) {
+      currentAgent = agent;
+      const state = agentStates[agent.id];
+      
+      document.getElementById('modal-avatar').textContent = agent.emoji;
+      document.getElementById('modal-name').textContent = agent.name;
+      document.getElementById('action-modal').classList.add('active');
+    }
+
+    function closeActionModal() {
+      document.getElementById('action-modal').classList.remove('active');
+      currentAgent = null;
+    }
+
+    document.getElementById('modal-close').addEventListener('click', closeActionModal);
+    document.getElementById('action-modal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeActionModal();
+    });
+
+    // 操作按钮事件
+    document.querySelectorAll('.modal-action-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+        if (currentAgent) {
+          console.log(`[Action] ${currentAgent.name}: ${action}`);
+          alert(`对 ${currentAgent.name} 执行 ${action}`);
+        }
+        closeActionModal();
+      });
+    });
+
+    // ========== 登录逻辑 ==========
+    let currentUser = null;
+
+    function checkAuth() {
+      const token = localStorage.getItem('auth_token');
+      const user = localStorage.getItem('auth_user');
+      if (token && user) {
+        currentUser = JSON.parse(user);
+        showMainApp();
+      } else {
+        showLoginPage();
+      }
+    }
+
+    function showLoginPage() {
+      document.getElementById('login-page').style.display = 'flex';
+      document.getElementById('main-app').classList.remove('active');
+    }
+
+    function showMainApp() {
+      document.getElementById('login-page').style.display = 'none';
+      document.getElementById('main-app').classList.add('active');
+      
+      // 无权限用户隐藏配置按钮
+      if (currentUser && !currentUser.isAdmin) {
+        document.getElementById('sidebar').classList.add('no-permission');
+      } else {
+        document.getElementById('sidebar').classList.remove('no-permission');
+      }
+    }
+
+    document.getElementById('login-btn').addEventListener('click', () => {
+      const token = document.getElementById('login-token').value.trim();
+      const secret = document.getElementById('login-secret').value.trim();
+      const errorEl = document.getElementById('login-error');
+
+      if (!token || !secret) {
+        errorEl.textContent = '请输入 Token 和 Secret';
+        return;
+      }
+
+      // 模拟登录验证
+      if (token === 'admin' && secret === 'admin') {
+        currentUser = { name: '管理员', isAdmin: true };
+      } else if (token && secret) {
+        currentUser = { name: '访客', isAdmin: false };
+      } else {
+        errorEl.textContent = 'Token 或 Secret 错误';
+        return;
+      }
+
+      localStorage.setItem('auth_token', 'mock_jwt_token_' + Date.now());
+      localStorage.setItem('auth_user', JSON.stringify(currentUser));
+      errorEl.textContent = '';
+      showMainApp();
+    });
+
+    // 回车登录
+    document.querySelectorAll('#login-token, #login-secret').forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') document.getElementById('login-btn').click();
+      });
+    });
+
+    // 退出登录（按 ESC 或点击配置按钮）
+    document.getElementById('config-btn').addEventListener('click', () => {
+      if (confirm('确定要退出登录吗？')) {
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('auth_user');
+        currentUser = null;
+        showLoginPage();
+      }
+    });
+
+    // ========== 初始化 ==========
+    function init() {
+      initAgentStates();
+      updateRoomAssignments();
+      socket.connect();
+      startMockWebSocket();
+
+      // Socket.IO 事件监听（用于真实后端）
+      socket.on('agent:status', (data) => {
+        console.log('[Socket] agent:status event received:', data);
+      });
+
+      checkAuth();
+    }
+
+    // DOM 加载完成后初始化
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
