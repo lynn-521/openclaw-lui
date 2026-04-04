@@ -988,13 +988,23 @@
         return;
       }
 
-      // 模拟登录验证
-      if (token === 'admin' && secret === 'admin') {
-        currentUser = { name: '管理员', isAdmin: true };
-      } else if (token && secret) {
-        currentUser = { name: '访客', isAdmin: false };
-      } else {
-        errorEl.textContent = 'Token 或 Secret 错误';
+      // 调用后端 API 验证
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: token, password: secret })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.token) {
+          errorEl.textContent = data.error || '登录失败';
+          return;
+        }
+        currentUser = { name: data.user.username, isAdmin: data.user.role === 'admin' };
+        localStorage.setItem('auth_token', data.token);
+        localStorage.setItem('auth_user', JSON.stringify(currentUser));
+      } catch (e) {
+        errorEl.textContent = '网络错误，请重试';
         return;
       }
 

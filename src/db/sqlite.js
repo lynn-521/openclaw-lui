@@ -41,7 +41,7 @@ function initTables() {
   // 确保默认 admin 用户存在
   const existingAdmin = db.prepare('SELECT id FROM users WHERE username = ?').get('admin');
   if (!existingAdmin) {
-    const hash = bcrypt.hashSync('admin123', 10);
+    const hash = bcrypt.hashSync('admin123', 12);
     db.prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)').run('admin', hash, 'admin');
     console.log('[DB] Default admin user created: admin/admin123');
   }
