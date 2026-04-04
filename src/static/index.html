@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>宇壹平台 - 智能体监控中心</title>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
   <style>
     /* ========== CSS 变量 ========== */
     :root {
@@ -1008,8 +1009,6 @@
         return;
       }
 
-      localStorage.setItem('auth_token', 'mock_jwt_token_' + Date.now());
-      localStorage.setItem('auth_user', JSON.stringify(currentUser));
       errorEl.textContent = '';
       showMainApp();
     });
